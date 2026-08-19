@@ -67,6 +67,10 @@ All realistically achievable tasks have been implemented, tested, and validated.
 |------|-------------|
 | `dashboard/index.html` | 6-page interactive dashboard (dark theme, Chart.js, filters) |
 | `dashboard/DAX_Measures.md` | Power BI DAX measure definitions |
+| `dashboard/PowerBI_Project/HR_Analytics_Dashboard.pbip` | Power BI Project (PBIP) container file |
+| `dashboard/PowerBI_Project/HR_Analytics_Dashboard.Report/definition.pbir` | Report definition linking semantic model |
+| `dashboard/PowerBI_Project/HR_Analytics_Dashboard.SemanticModel/definition.pbism` | Semantic model settings file |
+| `dashboard/PowerBI_Project/HR_Analytics_Dashboard.SemanticModel/model.bim` | Core semantic model containing 55 columns and 33 DAX measures |
 
 ### Reports
 | File | Description |
@@ -112,7 +116,7 @@ All realistically achievable tasks have been implemented, tested, and validated.
 
 ---
 
-## KPIs Implemented
+## Constants / KPIs Implemented
 
 ### Workforce (7)
 Total Employees, Active Employees, Employees Exited, New Hires, Average Tenure, Average Age, Departments Count
@@ -165,7 +169,7 @@ Average Job Satisfaction, Average Work-Life Balance, Average Environment Satisfa
 ## Known Limitations
 
 1. Dataset is synthetic — patterns approximate but don't represent a real organization
-2. Power BI Desktop is not installed — .pbix file not created (DAX measures and setup guide provided instead)
+2. Power BI Desktop is not installed locally — the report visual layout must be created in Power BI Desktop manually (the backend semantic model and measures are fully pre-built in the `.pbip` project)
 3. Correlation analysis shows weak-to-moderate relationships due to synthetic data noise
 4. Cross-sectional analysis only — no temporal trend analysis possible
 5. No machine learning models — the flight risk score is a rule-based composite
@@ -174,6 +178,6 @@ Average Job Satisfaction, Average Work-Life Balance, Average Environment Satisfa
 
 ## Manual Steps Remaining
 
-1. **Power BI Dashboard** — Open Power BI Desktop, import `hr_analytics_clean.csv`, and follow `docs/PowerBI_Setup.md`
+1. **Open Power BI Dashboard** — Open Power BI Desktop, choose "Open other reports", select `dashboard/PowerBI_Project/HR_Analytics_Dashboard.pbip`. This will open the report linked to the pre-built model and all 33 measures.
 2. **Git Push** — `git push origin main` after setting up a remote repository (not pushed without authorization)
 3. **Additional Screenshots** — Capture remaining dashboard pages in the browser if needed
