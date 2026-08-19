@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HR Analytics Dashboard — Interactive workforce analytics for performance, attrition, attendance, salary, and satisfaction analysis.">
+    <title>HR Analytics Dashboard | Executive Overview</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <!-- PapaParse for CSV -->
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <style>
+        /* ── CSS Variables ─────────────────────────────────────── */
+        :root {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-card: #1E293B;
+            --bg-card-hover: #334155;
+            --bg-glass: rgba(30, 41, 59, 0.7);
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --accent-blue: #3B82F6;
+            --accent-purple: #8B5CF6;
+            --accent-green: #10B981;
+            --accent-orange: #F59E0B;
+            --accent-red: #EF4444;
+            --accent-cyan: #06B6D4;
+            --accent-pink: #EC4899;
+            --border: #334155;
+            --shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            --glass-blur: blur(12px);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ── Reset & Base ──────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ── Animated BG ───────────────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 60% 80%, rgba(16, 185, 129, 0.04) 0%, transparent 50%);
+            animation: bgShift 30s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-5%, -5%) rotate(3deg); }
+        }
+
+        /* ── Layout ────────────────────────────────────────────── */
+        .app { display: flex; min-height: 100vh; }
+
+        /* ── Sidebar ───────────────────────────────────────────── */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+            height: 100vh;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-header p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu { padding: 16px 12px; flex: 1; overflow-y: auto; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* ── Main Content ──────────────────────────────────────── */
+        .main { flex: 1; margin-left: 260px; padding: 24px 32px; }
+
+        /* ── Top Bar ───────────────────────────────────────────── */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* ── Filters ───────────────────────────────────────────── */
+        .filters-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 130px;
+        }
+
+        .filter-select:hover, .filter-select:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+
+        .btn-reset {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-reset:hover { background: rgba(239, 68, 68, 0.25); }
+
+        /* ── KPI Cards ─────────────────────────────────────────── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--kpi-accent, var(--accent-blue));
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+            border-color: var(--kpi-accent, var(--accent-blue));
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .kpi-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* ── Chart Containers ──────────────────────────────────── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .chart-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .chart-card.full-width { grid-column: 1 / -1; }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .chart-wrapper.tall { height: 400px; }
+
+        /* ── Pages ─────────────────────────────────────────────── */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Tables ────────────────────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:hover td { background: rgba(59, 130, 246, 0.05); color: var(--text-primary); }
+
+        /* ── Badges ────────────────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+
+        /* ── Responsive ────────────────────────────────────────── */
+        @media (max-width: 1200px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 220px; }
+            .main { margin-left: 220px; padding: 16px; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ── Scrollbar ─────────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ── Insight Cards ─────────────────────────────────────── */
+        .insight-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .insight-card h4 { color: var(--accent-blue); font-size: 13px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .insight-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .insight-card .highlight { color: var(--accent-orange); font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- ── Sidebar ───────────────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>HR Analytics</h1>
+            <p>Executive Dashboard</p>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" data-page="overview" id="nav-overview">
+                <span class="nav-icon">📊</span> Executive Overview
+            </div>
+            <div class="nav-item" data-page="attrition" id="nav-attrition">
+                <span class="nav-icon">📉</span> Attrition Analysis
+            </div>
+            <div class="nav-item" data-page="attendance" id="nav-attendance">
+                <span class="nav-icon">📅</span> Attendance Analysis
+            </div>
+            <div class="nav-item" data-page="salary" id="nav-salary">
+                <span class="nav-icon">💰</span> Salary & Compensation
+            </div>
+            <div class="nav-item" data-page="performance" id="nav-performance">
+                <span class="nav-icon">⭐</span> Performance & Satisfaction
+            </div>
+            <div class="nav-item" data-page="workforce" id="nav-workforce">
+                <span class="nav-icon">👥</span> Workforce Insights
+            </div>
+        </nav>
+        <div class="sidebar-footer">
+            HR Analytics Dashboard v1.0<br>Data-Driven HR Decisions
+        </div>
+    </aside>
+
+    <!-- ── Main Content ─────────────────────────────────────── -->
+    <main class="main">
+        <!-- ── Filters ──────────────────────────────────────── -->
+        <div class="topbar">
+            <div>
+                <div class="page-title" id="pageTitle">Executive Overview</div>
+                <div class="page-subtitle" id="pageSubtitle">Key HR metrics and workforce analytics at a glance</div>
+            </div>
+            <div class="filters-bar">
+                <select class="filter-select" id="filterDepartment"><option value="">All Departments</option></select>
+                <select class="filter-select" id="filterGender"><option value="">All Genders</option></select>
+                <select class="filter-select" id="filterJobLevel"><option value="">All Levels</option></select>
+                <select class="filter-select" id="filterWorkMode"><option value="">All Work Modes</option></select>
+                <select class="filter-select" id="filterLocation"><option value="">All Locations</option></select>
+                <button class="btn-reset" id="btnReset">Reset Filters</button>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 1: EXECUTIVE OVERVIEW -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page active" id="page-overview">
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Employee Distribution by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartDeptDist"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition Rate by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartDeptAttrition"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Gender Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartGender"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Job Level Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartJobLevel"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <div class="chart-title">Salary Overview by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartSalaryOverview"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 2: ATTRITION ANALYSIS -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page" id="page-attrition">
+            <div class="kpi-grid" id="kpiAttrition"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Attrition by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrDept"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition by Age Group</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrAge"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition by Salary Band</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrSalary"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition by Overtime Category</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrOvertime"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition by Job Satisfaction</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrSatisfaction"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attrition Reasons</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrReasons"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <div class="chart-title">Attrition by Tenure Group</div>
+                    <div class="chart-wrapper"><canvas id="chartAttrTenure"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 3: ATTENDANCE -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page" id="page-attendance">
+            <div class="kpi-grid" id="kpiAttendance"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Attendance by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartAttDept"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Overtime by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartOTDept"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Attendance: Active vs Left</div>
+                    <div class="chart-wrapper"><canvas id="chartAttAttrition"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Overtime vs Attrition</div>
+                    <div class="chart-wrapper"><canvas id="chartOTAttrition"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 4: SALARY -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page" id="page-salary">
+            <div class="kpi-grid" id="kpiSalary"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Average Salary by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartSalDept"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Salary by Job Level</div>
+                    <div class="chart-wrapper"><canvas id="chartSalLevel"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Salary Band Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartSalBand"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Salary vs Attrition</div>
+                    <div class="chart-wrapper"><canvas id="chartSalAttr"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <div class="chart-title">Salary Hike Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartSalHike"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 5: PERFORMANCE & SATISFACTION -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page" id="page-performance">
+            <div class="kpi-grid" id="kpiPerformance"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Performance Rating Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartPerfDist"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Performance by Department</div>
+                    <div class="chart-wrapper"><canvas id="chartPerfDept"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Satisfaction Metrics</div>
+                    <div class="chart-wrapper"><canvas id="chartSatMetrics"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Performance vs Attrition</div>
+                    <div class="chart-wrapper"><canvas id="chartPerfAttr"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════ -->
+        <!-- PAGE 6: WORKFORCE INSIGHTS -->
+        <!-- ═══════════════════════════════════════════════════ -->
+        <div class="page" id="page-workforce">
+            <div class="kpi-grid" id="kpiWorkforce"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-title">Age Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartAgeDist"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Education Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartEduDist"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Work Mode Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartWorkMode"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Employment Type</div>
+                    <div class="chart-wrapper"><canvas id="chartEmpType"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <div class="chart-title">Tenure Distribution</div>
+                    <div class="chart-wrapper"><canvas id="chartTenureDist"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// HR Analytics Dashboard — Main Application Logic
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const COLORS = {
+    blue: '#3B82F6', purple: '#8B5CF6', green: '#10B981', orange: '#F59E0B',
+    red: '#EF4444', cyan: '#06B6D4', pink: '#EC4899', amber: '#F59E0B',
+    indigo: '#6366F1', teal: '#14B8A6', lime: '#84CC16', rose: '#F43F5E',
+};
+const PALETTE = [COLORS.blue, COLORS.purple, COLORS.green, COLORS.orange, COLORS.red,
+                 COLORS.cyan, COLORS.pink, COLORS.indigo, COLORS.teal];
+
+let rawData = [];
+let filteredData = [];
+let charts = {};
+
+const pageTitles = {
+    overview:    ['Executive Overview', 'Key HR metrics and workforce analytics at a glance'],
+    attrition:   ['Attrition Analysis', 'Employee turnover patterns and risk factors'],
+    attendance:  ['Attendance Analysis', 'Attendance patterns, overtime, and absenteeism'],
+    salary:      ['Salary & Compensation', 'Compensation structure, trends, and equity analysis'],
+    performance: ['Performance & Satisfaction', 'Employee performance, training, and satisfaction metrics'],
+    workforce:   ['Workforce Insights', 'Workforce composition, demographics, and planning'],
+};
+
+// ── Data Loading ────────────────────────────────────────────────────────────
+async function loadData() {
+    try {
+        const resp = await fetch('../data/processed/hr_analytics_clean.csv');
+        const text = await resp.text();
+        const result = Papa.parse(text, { header: true, dynamicTyping: true, skipEmptyLines: true });
+        rawData = result.data;
+        filteredData = [...rawData];
+        initFilters();
+        renderAll();
+    } catch (e) {
+        console.error('Failed to load CSV:', e);
+        document.querySelector('.main').innerHTML = `
+            <div style="text-align:center;padding:80px 20px;">
+                <h2 style="color:#EF4444;margin-bottom:16px;">Data Load Error</h2>
+                <p style="color:#94A3B8;">Could not load hr_analytics_clean.csv.<br>
+                Please ensure the data pipeline has been run first.</p>
+                <p style="color:#64748B;margin-top:12px;font-size:13px;">
+                    Run: <code>python scripts/data_pipeline.py</code></p>
+            </div>`;
+    }
+}
+
+// ── Filters ─────────────────────────────────────────────────────────────────
+function initFilters() {
+    populateFilter('filterDepartment', 'Department', 'All Departments');
+    populateFilter('filterGender', 'Gender', 'All Genders');
+    populateFilter('filterJobLevel', 'Job_Level', 'All Levels');
+    populateFilter('filterWorkMode', 'Work_Mode', 'All Work Modes');
+    populateFilter('filterLocation', 'Location', 'All Locations');
+
+    ['filterDepartment','filterGender','filterJobLevel','filterWorkMode','filterLocation']
+        .forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+    document.getElementById('btnReset').addEventListener('click', resetFilters);
+}
+
+function populateFilter(id, field, defaultLabel) {
+    const select = document.getElementById(id);
+    const values = [...new Set(rawData.map(r => r[field]))].filter(v => v != null).sort();
+    select.innerHTML = `<option value="">${defaultLabel}</option>` +
+        values.map(v => `<option value="${v}">${v}</option>`).join('');
+}
+
+function applyFilters() {
+    const dept = document.getElementById('filterDepartment').value;
+    const gender = document.getElementById('filterGender').value;
+    const level = document.getElementById('filterJobLevel').value;
+    const mode = document.getElementById('filterWorkMode').value;
+    const loc = document.getElementById('filterLocation').value;
+
+    filteredData = rawData.filter(r =>
+        (!dept || r.Department === dept) &&
+        (!gender || r.Gender === gender) &&
+        (!level || String(r.Job_Level) === level) &&
+        (!mode || r.Work_Mode === mode) &&
+        (!loc || r.Location === loc)
+    );
+    renderAll();
+}
+
+function resetFilters() {
+    ['filterDepartment','filterGender','filterJobLevel','filterWorkMode','filterLocation']
+        .forEach(id => document.getElementById(id).value = '');
+    filteredData = [...rawData];
+    renderAll();
+}
+
+// ── Navigation ──────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+        const page = item.dataset.page;
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        document.getElementById('pageTitle').textContent = pageTitles[page][0];
+        document.getElementById('pageSubtitle').textContent = pageTitles[page][1];
+    });
+});
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function groupBy(arr, key) {
+    return arr.reduce((acc, item) => {
+        const k = item[key] ?? 'Unknown';
+        if (!acc[k]) acc[k] = [];
+        acc[k].push(item);
+        return acc;
+    }, {});
+}
+
+function avg(arr, field) {
+    const vals = arr.map(r => r[field]).filter(v => v != null && !isNaN(v));
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+}
+
+function attritionRate(arr) {
+    if (!arr.length) return 0;
+    return arr.filter(r => r.Attrition === 'Yes').length / arr.length * 100;
+}
+
+function fmt(n) { return n.toLocaleString('en-US'); }
+function fmtCurrency(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+
+function createChart(canvasId, config) {
+    if (charts[canvasId]) charts[canvasId].destroy();
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    charts[canvasId] = new Chart(ctx, config);
+}
+
+function barConfig(labels, data, label, colors, horizontal = false) {
+    return {
+        type: 'bar',
+        data: { labels, datasets: [{ label, data, backgroundColor: colors || PALETTE, borderRadius: 6, borderSkipped: false }] },
+        options: {
+            indexAxis: horizontal ? 'y' : 'x',
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1E293B', titleColor: '#F1F5F9', bodyColor: '#94A3B8', borderColor: '#334155', borderWidth: 1, padding: 12, cornerRadius: 8 } },
+            scales: {
+                x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94A3B8', font: { size: 11 } } },
+                y: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94A3B8', font: { size: 11 } } }
+            }
+        }
+    };
+}
+
+function doughnutConfig(labels, data, colors) {
+    return {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data, backgroundColor: colors || PALETTE, borderWidth: 2, borderColor: '#1E293B' }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '65%',
+            plugins: { legend: { position: 'right', labels: { color: '#94A3B8', padding: 12, usePointStyle: true, pointStyleWidth: 10, font: { size: 11 } } } }
+        }
+    };
+}
+
+// ── KPI Rendering ───────────────────────────────────────────────────────────
+function renderKPI(containerId, kpis) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = kpis.map(k => `
+        <div class="kpi-card" style="--kpi-accent: ${k.color || COLORS.blue}">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-value" style="color: ${k.color || COLORS.blue}">${k.value}</div>
+            ${k.detail ? `<div class="kpi-detail">${k.detail}</div>` : ''}
+        </div>
+    `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// RENDER ALL PAGES
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function renderAll() {
+    const d = filteredData;
+    const total = d.length;
+    const active = d.filter(r => r.Attrition === 'No').length;
+    const exited = d.filter(r => r.Attrition === 'Yes').length;
+    const attRate = total ? (exited / total * 100) : 0;
+    const avgSal = avg(d, 'Monthly_Salary');
+    const avgAtt = avg(d, 'Attendance_Percentage');
+    const avgPerf = avg(d, 'Performance_Rating');
+    const avgSat = avg(d, 'Satisfaction_Index');
+    const avgOT = avg(d, 'Overtime_Hours');
+    const avgTenure = avg(d, 'Years_at_Company');
+    const medianSal = d.map(r => r.Monthly_Salary).filter(v => v != null).sort((a,b) => a-b);
+    const medSal = medianSal.length ? medianSal[Math.floor(medianSal.length/2)] : 0;
+
+    // ── PAGE 1: OVERVIEW ────────────────────────────────────────────────────
+    renderKPI('kpiGrid', [
+        { label: 'Total Employees', value: fmt(total), color: COLORS.blue, detail: `${fmt(active)} active` },
+        { label: 'Attrition Rate', value: fmtPct(attRate), color: attRate > 25 ? COLORS.red : COLORS.green, detail: `${fmt(exited)} exits` },
+        { label: 'Avg Salary', value: fmtCurrency(avgSal), color: COLORS.purple, detail: `Median: ${fmtCurrency(medSal)}` },
+        { label: 'Avg Attendance', value: fmtPct(avgAtt), color: COLORS.cyan, detail: `Avg OT: ${avgOT.toFixed(0)}h` },
+        { label: 'Avg Performance', value: avgPerf.toFixed(2), color: COLORS.orange, detail: `out of 5.0` },
+        { label: 'Avg Satisfaction', value: avgSat.toFixed(2), color: COLORS.pink, detail: `out of 5.0` },
+        { label: 'Avg Tenure', value: avgTenure.toFixed(1) + 'y', color: COLORS.teal, detail: `Avg age: ${avg(d,'Age').toFixed(0)}` },
+    ]);
+
+    // Department distribution
+    const deptGroup = groupBy(d, 'Department');
+    const deptLabels = Object.keys(deptGroup).sort((a,b) => deptGroup[b].length - deptGroup[a].length);
+    createChart('chartDeptDist', barConfig(deptLabels, deptLabels.map(k => deptGroup[k].length), 'Employees', PALETTE, true));
+
+    // Dept attrition
+    const deptAttLabels = Object.keys(deptGroup).sort((a,b) => attritionRate(deptGroup[b]) - attritionRate(deptGroup[a]));
+    const deptAttData = deptAttLabels.map(k => attritionRate(deptGroup[k]).toFixed(1));
+    const attColors = deptAttData.map(v => v > 35 ? COLORS.red : v > 25 ? COLORS.orange : COLORS.green);
+    createChart('chartDeptAttrition', barConfig(deptAttLabels, deptAttData, 'Attrition %', attColors));
+
+    // Gender
+    const genderGroup = groupBy(d, 'Gender');
+    createChart('chartGender', doughnutConfig(Object.keys(genderGroup), Object.values(genderGroup).map(g => g.length), [COLORS.blue, COLORS.pink, COLORS.purple]));
+
+    // Job Level
+    const levelGroup = groupBy(d, 'Job_Level');
+    const levelLabels = ['1','2','3','4','5'].filter(l => levelGroup[l]);
+    const levelNames = {'1':'Entry','2':'Junior','3':'Mid-Level','4':'Senior','5':'Director'};
+    createChart('chartJobLevel', barConfig(levelLabels.map(l=>levelNames[l]||l), levelLabels.map(l => (levelGroup[l]||[]).length), 'Employees', PALETTE));
+
+    // Salary Overview
+    createChart('chartSalaryOverview', barConfig(
+        deptLabels, deptLabels.map(k => Math.round(avg(deptGroup[k], 'Monthly_Salary'))),
+        'Avg Salary ($)', PALETTE, true
+    ));
+
+    // ── PAGE 2: ATTRITION ───────────────────────────────────────────────────
+    renderKPI('kpiAttrition', [
+        { label: 'Attrition Rate', value: fmtPct(attRate), color: COLORS.red },
+        { label: 'Total Exits', value: fmt(exited), color: COLORS.orange },
+        { label: 'Active Employees', value: fmt(active), color: COLORS.green },
+        { label: 'Voluntary Exits', value: fmt(d.filter(r => r.Attrition === 'Yes' && r.Attrition_Reason && !['Laid Off'].includes(r.Attrition_Reason)).length), color: COLORS.purple },
+    ]);
+
+    // Attrition by dept
+    createChart('chartAttrDept', barConfig(deptAttLabels, deptAttData, 'Attrition %', attColors, true));
+
+    // Attrition by age group
+    const ageGroup = groupBy(d, 'Age_Group');
+    const ageLabels = ['18-25','26-35','36-45','46-55','56+'].filter(l => ageGroup[l]);
+    createChart('chartAttrAge', barConfig(ageLabels, ageLabels.map(l => attritionRate(ageGroup[l]||[]).toFixed(1)), 'Attrition %', PALETTE));
+
+    // Attrition by salary band
+    const salBandGroup = groupBy(d, 'Salary_Band');
+    const salBandOrder = ['Low','Lower-Mid','Mid','Upper-Mid','High'].filter(s => salBandGroup[s]);
+    const salBandColors = ['#EF4444','#F59E0B','#EAB308','#22C55E','#059669'];
+    createChart('chartAttrSalary', barConfig(salBandOrder, salBandOrder.map(s => attritionRate(salBandGroup[s]||[]).toFixed(1)), 'Attrition %', salBandColors));
+
+    // Attrition by overtime
+    const otGroup = groupBy(d, 'Overtime_Category');
+    const otOrder = ['Low','Moderate','High','Very High'].filter(o => otGroup[o]);
+    createChart('chartAttrOvertime', barConfig(otOrder, otOrder.map(o => attritionRate(otGroup[o]||[]).toFixed(1)), 'Attrition %', ['#059669','#EAB308','#F59E0B','#EF4444']));
+
+    // Attrition by satisfaction
+    const satGroup = groupBy(d, 'Job_Satisfaction');
+    const satLabels = ['1','2','3','4','5'].filter(s => satGroup[s]);
+    const satNames = {'1':'Very Low','2':'Low','3':'Medium','4':'High','5':'Very High'};
+    createChart('chartAttrSatisfaction', barConfig(satLabels.map(s=>satNames[s]), satLabels.map(s => attritionRate(satGroup[s]||[]).toFixed(1)), 'Attrition %', ['#EF4444','#F59E0B','#EAB308','#22C55E','#059669']));
+
+    // Attrition reasons
+    const exitees = d.filter(r => r.Attrition === 'Yes' && r.Attrition_Reason);
+    const reasonGroup = groupBy(exitees, 'Attrition_Reason');
+    const reasonLabels = Object.keys(reasonGroup).sort((a,b) => reasonGroup[b].length - reasonGroup[a].length);
+    createChart('chartAttrReasons', doughnutConfig(reasonLabels, reasonLabels.map(r => reasonGroup[r].length), PALETTE));
+
+    // Attrition by tenure
+    const tenureGroup = groupBy(d, 'Tenure_Group');
+    const tenureOrder = ['0-1 yr','2-3 yrs','4-5 yrs','6-10 yrs','10+ yrs'].filter(t => tenureGroup[t]);
+    createChart('chartAttrTenure', barConfig(tenureOrder, tenureOrder.map(t => attritionRate(tenureGroup[t]||[]).toFixed(1)), 'Attrition %', PALETTE));
+
+    // ── PAGE 3: ATTENDANCE ──────────────────────────────────────────────────
+    renderKPI('kpiAttendance', [
+        { label: 'Avg Attendance', value: fmtPct(avgAtt), color: COLORS.blue },
+        { label: 'Avg Absence Days', value: avg(d, 'Days_Absent').toFixed(1), color: COLORS.orange },
+        { label: 'Avg Leave Days', value: avg(d, 'Leave_Days').toFixed(1), color: COLORS.purple },
+        { label: 'Avg Overtime', value: avgOT.toFixed(0) + 'h', color: COLORS.red },
+    ]);
+
+    createChart('chartAttDept', barConfig(deptLabels, deptLabels.map(k => avg(deptGroup[k], 'Attendance_Percentage').toFixed(1)), 'Attendance %', PALETTE, true));
+    createChart('chartOTDept', barConfig(deptLabels, deptLabels.map(k => avg(deptGroup[k], 'Overtime_Hours').toFixed(1)), 'Avg OT Hours', PALETTE));
+
+    // Attendance active vs left
+    const activeData = d.filter(r => r.Attrition === 'No');
+    const leftData = d.filter(r => r.Attrition === 'Yes');
+    createChart('chartAttAttrition', {
+        type: 'bar',
+        data: { labels: ['Attendance %', 'Absent Days', 'Leave Days', 'Late Days', 'Overtime Hrs'],
+            datasets: [
+                { label: 'Active', data: [avg(activeData,'Attendance_Percentage').toFixed(1), avg(activeData,'Days_Absent').toFixed(1), avg(activeData,'Leave_Days').toFixed(1), avg(activeData,'Late_Days').toFixed(1), avg(activeData,'Overtime_Hours').toFixed(1)], backgroundColor: COLORS.green, borderRadius: 6 },
+                { label: 'Left', data: [avg(leftData,'Attendance_Percentage').toFixed(1), avg(leftData,'Days_Absent').toFixed(1), avg(leftData,'Leave_Days').toFixed(1), avg(leftData,'Late_Days').toFixed(1), avg(leftData,'Overtime_Hours').toFixed(1)], backgroundColor: COLORS.red, borderRadius: 6 },
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94A3B8' } } }, scales: { x: { ticks: { color: '#94A3B8' } }, y: { ticks: { color: '#94A3B8' } } } }
+    });
+
+    // OT vs Attrition
+    createChart('chartOTAttrition', barConfig(otOrder, otOrder.map(o => attritionRate(otGroup[o]||[]).toFixed(1)), 'Attrition %', ['#059669','#EAB308','#F59E0B','#EF4444']));
+
+    // ── PAGE 4: SALARY ──────────────────────────────────────────────────────
+    renderKPI('kpiSalary', [
+        { label: 'Avg Monthly Salary', value: fmtCurrency(avgSal), color: COLORS.blue },
+        { label: 'Median Salary', value: fmtCurrency(medSal), color: COLORS.purple },
+        { label: 'Salary Range', value: fmtCurrency(Math.max(...d.map(r=>r.Monthly_Salary||0)) - Math.min(...d.map(r=>r.Monthly_Salary||99999))), color: COLORS.orange },
+        { label: 'Avg Hike', value: avg(d, 'Salary_Hike_Percentage').toFixed(1) + '%', color: COLORS.green },
+    ]);
+
+    createChart('chartSalDept', barConfig(deptLabels, deptLabels.map(k => Math.round(avg(deptGroup[k], 'Monthly_Salary'))), 'Avg Salary', PALETTE, true));
+
+    // Salary by level
+    createChart('chartSalLevel', barConfig(levelLabels.map(l=>levelNames[l]||l), levelLabels.map(l => Math.round(avg(levelGroup[l]||[], 'Monthly_Salary'))), 'Avg Salary', PALETTE));
+
+    // Salary band
+    createChart('chartSalBand', doughnutConfig(salBandOrder, salBandOrder.map(s => (salBandGroup[s]||[]).length), salBandColors));
+
+    // Salary vs attrition
+    createChart('chartSalAttr', {
+        type: 'bar',
+        data: { labels: salBandOrder,
+            datasets: [
+                { label: 'Active', data: salBandOrder.map(s => { const g = (salBandGroup[s]||[]).filter(r=>r.Attrition==='No'); return g.length; }), backgroundColor: COLORS.green, borderRadius: 6 },
+                { label: 'Left', data: salBandOrder.map(s => { const g = (salBandGroup[s]||[]).filter(r=>r.Attrition==='Yes'); return g.length; }), backgroundColor: COLORS.red, borderRadius: 6 },
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94A3B8' } } }, scales: { x: { stacked: true, ticks: { color: '#94A3B8' } }, y: { stacked: true, ticks: { color: '#94A3B8' } } } }
+    });
+
+    // Salary hike
+    const hikeRanges = {'0-5%': [0,5], '5-10%': [5,10], '10-15%': [10,15], '15-20%': [15,20], '20%+': [20,100]};
+    const hikeLabels = Object.keys(hikeRanges);
+    const hikeData = hikeLabels.map(label => {
+        const [lo, hi] = hikeRanges[label];
+        return d.filter(r => r.Salary_Hike_Percentage >= lo && r.Salary_Hike_Percentage < hi).length;
+    });
+    createChart('chartSalHike', barConfig(hikeLabels, hikeData, 'Employees', PALETTE));
+
+    // ── PAGE 5: PERFORMANCE ─────────────────────────────────────────────────
+    const highPerf = d.filter(r => r.Performance_Rating >= 4).length;
+    const lowPerf = d.filter(r => r.Performance_Rating <= 2).length;
+    renderKPI('kpiPerformance', [
+        { label: 'Avg Performance', value: avgPerf.toFixed(2), color: COLORS.blue },
+        { label: 'High Performers', value: fmt(highPerf) + ` (${(highPerf/total*100).toFixed(0)}%)`, color: COLORS.green },
+        { label: 'Low Performers', value: fmt(lowPerf) + ` (${(lowPerf/total*100).toFixed(0)}%)`, color: COLORS.red },
+        { label: 'Avg Satisfaction', value: avgSat.toFixed(2), color: COLORS.purple },
+    ]);
+
+    // Performance distribution
+    const perfGroup = groupBy(d, 'Performance_Rating');
+    const perfLabels = ['1','2','3','4','5'].filter(p => perfGroup[p]);
+    const perfNames = {'1':'Needs Improvement','2':'Below Average','3':'Average','4':'Above Average','5':'Outstanding'};
+    createChart('chartPerfDist', barConfig(perfLabels.map(p=>perfNames[p]||p), perfLabels.map(p => (perfGroup[p]||[]).length), 'Count', ['#EF4444','#F59E0B','#EAB308','#22C55E','#059669']));
+
+    // Performance by dept
+    createChart('chartPerfDept', barConfig(deptLabels, deptLabels.map(k => avg(deptGroup[k], 'Performance_Rating').toFixed(2)), 'Avg Rating', PALETTE, true));
+
+    // Satisfaction metrics
+    createChart('chartSatMetrics', {
+        type: 'radar',
+        data: { labels: ['Job Satisfaction', 'Work-Life Balance', 'Environment', 'Relationship', 'Overall Index'],
+            datasets: [
+                { label: 'Active', data: [avg(activeData,'Job_Satisfaction'), avg(activeData,'Work_Life_Balance'), avg(activeData,'Environment_Satisfaction'), avg(activeData,'Relationship_Satisfaction'), avg(activeData,'Satisfaction_Index')], borderColor: COLORS.green, backgroundColor: 'rgba(16,185,129,0.15)', pointBackgroundColor: COLORS.green },
+                { label: 'Left', data: [avg(leftData,'Job_Satisfaction'), avg(leftData,'Work_Life_Balance'), avg(leftData,'Environment_Satisfaction'), avg(leftData,'Relationship_Satisfaction'), avg(leftData,'Satisfaction_Index')], borderColor: COLORS.red, backgroundColor: 'rgba(239,68,68,0.15)', pointBackgroundColor: COLORS.red },
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 5, ticks: { color: '#94A3B8', backdropColor: 'transparent' }, grid: { color: 'rgba(148,163,184,0.15)' }, pointLabels: { color: '#94A3B8', font: { size: 11 } } } }, plugins: { legend: { labels: { color: '#94A3B8' } } } }
+    });
+
+    // Performance vs attrition
+    createChart('chartPerfAttr', barConfig(perfLabels.map(p=>perfNames[p]||p), perfLabels.map(p => attritionRate(perfGroup[p]||[]).toFixed(1)), 'Attrition %', ['#EF4444','#F59E0B','#EAB308','#22C55E','#059669']));
+
+    // ── PAGE 6: WORKFORCE ───────────────────────────────────────────────────
+    renderKPI('kpiWorkforce', [
+        { label: 'Total Employees', value: fmt(total), color: COLORS.blue },
+        { label: 'Avg Age', value: avg(d, 'Age').toFixed(0), color: COLORS.purple },
+        { label: 'Avg Tenure', value: avgTenure.toFixed(1) + ' yrs', color: COLORS.green },
+        { label: 'Departments', value: Object.keys(deptGroup).length, color: COLORS.orange },
+    ]);
+
+    // Age distribution
+    const ageGroupData = groupBy(d, 'Age_Group');
+    const ageGroupLabels = ['18-25','26-35','36-45','46-55','56+'].filter(a => ageGroupData[a]);
+    createChart('chartAgeDist', barConfig(ageGroupLabels, ageGroupLabels.map(a => (ageGroupData[a]||[]).length), 'Employees', PALETTE));
+
+    // Education
+    const eduGroup = groupBy(d, 'Education');
+    createChart('chartEduDist', doughnutConfig(Object.keys(eduGroup), Object.values(eduGroup).map(g => g.length), PALETTE));
+
+    // Work mode
+    const modeGroup = groupBy(d, 'Work_Mode');
+    createChart('chartWorkMode', doughnutConfig(Object.keys(modeGroup), Object.values(modeGroup).map(g => g.length), [COLORS.blue, COLORS.green, COLORS.purple]));
+
+    // Employment type
+    const typeGroup = groupBy(d, 'Employment_Type');
+    createChart('chartEmpType', doughnutConfig(Object.keys(typeGroup), Object.values(typeGroup).map(g => g.length), [COLORS.blue, COLORS.orange]));
+
+    // Tenure distribution
+    createChart('chartTenureDist', barConfig(tenureOrder, tenureOrder.map(t => (tenureGroup[t]||[]).length), 'Employees', PALETTE));
+}
+
+// ── Initialize ──────────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
