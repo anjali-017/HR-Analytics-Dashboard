@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "settings": {
+    "report": {
+      "path": "HR_Analytics_Dashboard.Report"
+    },
+    "semanticModel": {
+      "path": "HR_Analytics_Dashboard.SemanticModel"
+    }
+  }
+}

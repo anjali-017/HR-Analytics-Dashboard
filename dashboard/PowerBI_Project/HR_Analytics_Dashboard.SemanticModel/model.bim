@@ -1,0 +1,506 @@
+{
+  "name": "HR_Analytics_Model",
+  "compatibilityLevel": 1560,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Fact_Employee",
+        "columns": [
+          {
+            "name": "Employee_ID",
+            "dataType": "string",
+            "sourceColumn": "Employee_ID"
+          },
+          {
+            "name": "Employee_Name",
+            "dataType": "string",
+            "sourceColumn": "Employee_Name"
+          },
+          {
+            "name": "Gender",
+            "dataType": "string",
+            "sourceColumn": "Gender"
+          },
+          {
+            "name": "Age",
+            "dataType": "int64",
+            "sourceColumn": "Age",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Marital_Status",
+            "dataType": "string",
+            "sourceColumn": "Marital_Status"
+          },
+          {
+            "name": "Department",
+            "dataType": "string",
+            "sourceColumn": "Department"
+          },
+          {
+            "name": "Job_Role",
+            "dataType": "string",
+            "sourceColumn": "Job_Role"
+          },
+          {
+            "name": "Job_Level",
+            "dataType": "int64",
+            "sourceColumn": "Job_Level",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Education",
+            "dataType": "string",
+            "sourceColumn": "Education"
+          },
+          {
+            "name": "Years_at_Company",
+            "dataType": "int64",
+            "sourceColumn": "Years_at_Company",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Total_Working_Years",
+            "dataType": "int64",
+            "sourceColumn": "Total_Working_Years",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Hire_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Hire_Date",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Employment_Status",
+            "dataType": "string",
+            "sourceColumn": "Employment_Status"
+          },
+          {
+            "name": "Work_Mode",
+            "dataType": "string",
+            "sourceColumn": "Work_Mode"
+          },
+          {
+            "name": "Employment_Type",
+            "dataType": "string",
+            "sourceColumn": "Employment_Type"
+          },
+          {
+            "name": "Manager",
+            "dataType": "string",
+            "sourceColumn": "Manager"
+          },
+          {
+            "name": "Location",
+            "dataType": "string",
+            "sourceColumn": "Location"
+          },
+          {
+            "name": "Monthly_Salary",
+            "dataType": "int64",
+            "sourceColumn": "Monthly_Salary",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Annual_Salary",
+            "dataType": "int64",
+            "sourceColumn": "Annual_Salary",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Salary_Band",
+            "dataType": "string",
+            "sourceColumn": "Salary_Band"
+          },
+          {
+            "name": "Salary_Hike_Percentage",
+            "dataType": "double",
+            "sourceColumn": "Salary_Hike_Percentage",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Bonus",
+            "dataType": "int64",
+            "sourceColumn": "Bonus",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Performance_Rating",
+            "dataType": "int64",
+            "sourceColumn": "Performance_Rating",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Previous_Performance_Rating",
+            "dataType": "int64",
+            "sourceColumn": "Previous_Performance_Rating",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Training_Hours",
+            "dataType": "int64",
+            "sourceColumn": "Training_Hours",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Training_Completed",
+            "dataType": "string",
+            "sourceColumn": "Training_Completed"
+          },
+          {
+            "name": "Promotion_Last_5_Years",
+            "dataType": "int64",
+            "sourceColumn": "Promotion_Last_5_Years",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Working_Days",
+            "dataType": "int64",
+            "sourceColumn": "Working_Days",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Days_Present",
+            "dataType": "int64",
+            "sourceColumn": "Days_Present",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Days_Absent",
+            "dataType": "int64",
+            "sourceColumn": "Days_Absent",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leave_Days",
+            "dataType": "int64",
+            "sourceColumn": "Leave_Days",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Late_Days",
+            "dataType": "int64",
+            "sourceColumn": "Late_Days",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Attendance_Percentage",
+            "dataType": "double",
+            "sourceColumn": "Attendance_Percentage",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Overtime_Hours",
+            "dataType": "int64",
+            "sourceColumn": "Overtime_Hours",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Job_Satisfaction",
+            "dataType": "int64",
+            "sourceColumn": "Job_Satisfaction",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Work_Life_Balance",
+            "dataType": "int64",
+            "sourceColumn": "Work_Life_Balance",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Environment_Satisfaction",
+            "dataType": "int64",
+            "sourceColumn": "Environment_Satisfaction",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Relationship_Satisfaction",
+            "dataType": "int64",
+            "sourceColumn": "Relationship_Satisfaction",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Attrition",
+            "dataType": "string",
+            "sourceColumn": "Attrition"
+          },
+          {
+            "name": "Attrition_Reason",
+            "dataType": "string",
+            "sourceColumn": "Attrition_Reason"
+          },
+          {
+            "name": "Exit_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Exit_Date",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Age_Group",
+            "dataType": "string",
+            "sourceColumn": "Age_Group"
+          },
+          {
+            "name": "Tenure_Group",
+            "dataType": "string",
+            "sourceColumn": "Tenure_Group"
+          },
+          {
+            "name": "Experience_Level",
+            "dataType": "string",
+            "sourceColumn": "Experience_Level"
+          },
+          {
+            "name": "Overtime_Category",
+            "dataType": "string",
+            "sourceColumn": "Overtime_Category"
+          },
+          {
+            "name": "Salary_Per_Experience_Year",
+            "dataType": "double",
+            "sourceColumn": "Salary_Per_Experience_Year",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Satisfaction_Index",
+            "dataType": "double",
+            "sourceColumn": "Satisfaction_Index",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Performance_Change",
+            "dataType": "int64",
+            "sourceColumn": "Performance_Change",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Is_High_Performer",
+            "dataType": "string",
+            "sourceColumn": "Is_High_Performer"
+          },
+          {
+            "name": "Flight_Risk_Score",
+            "dataType": "double",
+            "sourceColumn": "Flight_Risk_Score",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Flight_Risk_Level",
+            "dataType": "string",
+            "sourceColumn": "Flight_Risk_Level"
+          },
+          {
+            "name": "Hire_Year",
+            "dataType": "int64",
+            "sourceColumn": "Hire_Year",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Hire_Month",
+            "dataType": "int64",
+            "sourceColumn": "Hire_Month",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Exit_Year",
+            "dataType": "double",
+            "sourceColumn": "Exit_Year",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Job_Level_Label",
+            "dataType": "string",
+            "sourceColumn": "Job_Level_Label"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Employees",
+            "expression": "COUNTROWS('Fact_Employee')",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Active Employees",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"No\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Employees Exited",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"Yes\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "New Hires",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Hire_Year] = YEAR(TODAY()))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Tenure",
+            "expression": "AVERAGE('Fact_Employee'[Years_at_Company])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Age",
+            "expression": "AVERAGE('Fact_Employee'[Age])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Attrition Rate",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"Yes\"), COUNTROWS('Fact_Employee'), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Attrition Count",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"Yes\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Voluntary Attrition",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"Yes\", NOT('Fact_Employee'[Attrition_Reason] IN {\"Laid Off\"}))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Involuntary Attrition",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Attrition] = \"Yes\", 'Fact_Employee'[Attrition_Reason] = \"Laid Off\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Monthly Salary",
+            "expression": "AVERAGE('Fact_Employee'[Monthly_Salary])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Median Monthly Salary",
+            "expression": "MEDIAN('Fact_Employee'[Monthly_Salary])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Average Annual Salary",
+            "expression": "AVERAGE('Fact_Employee'[Annual_Salary])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Salary Range",
+            "expression": "MAX('Fact_Employee'[Monthly_Salary]) - MIN('Fact_Employee'[Monthly_Salary])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Average Salary Hike",
+            "expression": "AVERAGE('Fact_Employee'[Salary_Hike_Percentage])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Bonus",
+            "expression": "AVERAGE('Fact_Employee'[Bonus])",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Average Attendance %",
+            "expression": "AVERAGE('Fact_Employee'[Attendance_Percentage])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Absence Days",
+            "expression": "AVERAGE('Fact_Employee'[Days_Absent])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Leave Days",
+            "expression": "AVERAGE('Fact_Employee'[Leave_Days])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Late Days",
+            "expression": "AVERAGE('Fact_Employee'[Late_Days])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Overtime Hours",
+            "expression": "AVERAGE('Fact_Employee'[Overtime_Hours])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "High Overtime Count",
+            "expression": "CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Overtime_Hours] > 40)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Performance Rating",
+            "expression": "AVERAGE('Fact_Employee'[Performance_Rating])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "High Performers %",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Performance_Rating] >= 4), COUNTROWS('Fact_Employee'), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Low Performers %",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Performance_Rating] <= 2), COUNTROWS('Fact_Employee'), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Training Completion Rate",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Training_Completed] = \"Yes\"), COUNTROWS('Fact_Employee'), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Training Hours",
+            "expression": "AVERAGE('Fact_Employee'[Training_Hours])",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Promotion Rate",
+            "expression": "DIVIDE(CALCULATE(COUNTROWS('Fact_Employee'), 'Fact_Employee'[Promotion_Last_5_Years] = 1), COUNTROWS('Fact_Employee'), 0)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Job Satisfaction",
+            "expression": "AVERAGE('Fact_Employee'[Job_Satisfaction])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Average Work-Life Balance",
+            "expression": "AVERAGE('Fact_Employee'[Work_Life_Balance])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Average Environment Satisfaction",
+            "expression": "AVERAGE('Fact_Employee'[Environment_Satisfaction])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Average Relationship Satisfaction",
+            "expression": "AVERAGE('Fact_Employee'[Relationship_Satisfaction])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Average Overall Satisfaction",
+            "expression": "AVERAGE('Fact_Employee'[Satisfaction_Index])",
+            "formatString": "0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Employee-Partition",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\\\Users\\\\LENOVO\\\\Documents\\\\HR dashboard\\\\data\\\\processed\\\\hr_analytics_clean.csv\"),[Delimiter=\",\", Columns=55, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])",
+                "in",
+                "    #\"Promoted Headers\""
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
